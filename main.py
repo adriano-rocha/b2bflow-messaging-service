@@ -30,12 +30,18 @@ def enviar_mensagem(telefone, nome):
         "message": f"Olá, {nome} tudo bem com você?"
     }
     
-    response = requests.post(url, json=payload)
-    
-    if response.status_code == 200:
-        logging.info(f"Mensagem enviada com sucesso para {nome} ({telefone})")
-    else:
-        logging.error(f"Erro ao enviar para {nome} ({telefone}): {response.status_code} - {response.text}")
+    try:
+        response = requests.post(url, json=payload, timeout=8)
+        
+        if response.status_code in [200, 201]:
+            logging.info(f"Mensagem enviada com sucesso para {nome} ({telefone})")
+        else:
+            logging.error(f"Erro ao enviar para {nome} ({telefone}): {response.status_code} - {response.text}")
+            logging.info(f"[FALLBACK] Mensagem que seria enviada para {nome}: '{payload['message']}'")
+            
+    except requests.exceptions.RequestException as e:
+        logging.error(f"Falha de rede ao conectar na Z-API: {e}")
+        logging.info(f"[FALLBACK] Mensagem que seria enviada para {nome}: '{payload['message']}'")
 
 def main():
     logging.info("Buscando contatos no Supabase...")
