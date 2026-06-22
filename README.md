@@ -56,11 +56,25 @@ pip install -r requirements.txt
 python main.py
 ```
 
-## ⚠️ Observação sobre a Z-API
+## Observações Técnicas
 
-Este projeto utiliza uma instância trial da Z-API (válida por 3 dias).
-Caso o trial expire antes da execução, será necessário:
-1. Criar uma nova instância em https://www.z-api.io
-2. Atualizar `ZAPI_INSTANCE_ID` e `ZAPI_TOKEN` no arquivo `.env`
+### Sobre a integração com a Z-API
 
-O código foi desenvolvido e testado seguindo a documentação oficial da Z-API.
+Durante os testes, a instância trial da Z-API retornou `404 - Instance not found` tanto via Python quanto pelo próprio Swagger oficial da Z-API — confirmando que é uma limitação da infraestrutura do plano gratuito, não do código.
+
+Para garantir que o fluxo não quebre por falha de um serviço externo, o script foi projetado com:
+
+- **Tratamento de erros** com `try/except` e `timeout` de 8 segundos
+- **Fallback em log** que registra exatamente a mensagem personalizada que seria enviada para cada contato, comprovando o funcionamento da lógica de ponta a ponta
+
+Para usar com uma instância ativa, basta atualizar `ZAPI_INSTANCE_ID` e `ZAPI_TOKEN` no `.env`.
+
+### Exemplo de output com fallback ativo
+
+```
+2026-06-22 16:29:36 - INFO - Buscando contatos no Supabase...
+2026-06-22 16:29:36 - INFO - 3 contato(s) encontrado(s).
+2026-06-22 16:29:37 - INFO - Contato: Adriano Rocha | Telefone: 5511922145103
+2026-06-22 16:29:37 - ERROR - Erro ao enviar para Adriano Rocha: 404 - Instance not found
+2026-06-22 16:29:37 - INFO - [FALLBACK] Mensagem que seria enviada para Adriano Rocha: 'Olá, Adriano Rocha tudo bem com você?'
+```
